@@ -3524,9 +3524,14 @@ const auth = {
         options: { data: { name: name.trim() } }
       });
       if (error) {
-        let msg = 'Pendaftaran gagal';
-        if (error.message.includes('already')) msg = 'Email sudah terdaftar, silakan masuk';
-        if (error.message.toLowerCase().includes('password')) msg = 'Password minimal 6 karakter';
+        const em = (error.message || '').toLowerCase();
+        let msg = 'Pendaftaran gagal (' + (error.message || 'kesalahan tidak dikenal') + ')';
+        if (em.includes('already')) msg = 'Email sudah terdaftar, silakan masuk';
+        else if (em.includes('password')) msg = 'Password minimal 6 karakter';
+        else if (error.status === 429 || em.includes('rate limit') || em.includes('security purposes')) msg = 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.';
+        else if (em.includes('sending') && em.includes('email')) msg = 'Email konfirmasi gagal dikirim. Coba lagi nanti atau hubungi admin IdeA1.';
+        else if (em.includes('signups not allowed') || em.includes('signup is disabled')) msg = 'Pendaftaran sedang ditutup sementara.';
+        else if (em.includes('invalid') && em.includes('email')) msg = 'Alamat email tidak valid.';
         return { ok: false, msg };
       }
       if (data.user) {
